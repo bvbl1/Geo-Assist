@@ -1,0 +1,12 @@
+sequenceDiagram
+  participant E as experiments
+  participant L as app/listeners (mediator)
+  participant N as notifications
+  participant C as RTK Query cache
+  participant A as analytics (Dashboard)
+  E->>E: runSuite thunk: interpret каждый кейс
+  E-->>L: runFinished {passed, total, runId}
+  L->>N: notify({type, title, link})
+  L->>C: invalidateTags(["Analytics"])
+  C-->>A: refetch getSummary
+  Note over N,A: ни notifications, ни analytics не знают про experiments

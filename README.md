@@ -37,38 +37,59 @@ Invoke-RestMethod http://localhost:8080/health/ready
 
 Compose предназначен для локальной разработки: порты API и MongoDB доступны только на loopback. Демоаккаунты не предназначены для опубликованного приложения.
 
-## Веб-интерфейс
+## Веб-интерфейс: GeoAssist Console
 
-Гость может искать места по началу названия, категории, тегам и расстоянию от точки, просматривать карточки и карту. После входа доступны профиль, избранное, оценки 1–5, выбор места, история действий и раздел «Для вас» с персональными рекомендациями. У администратора появляется раздел «Управление»: создание, редактирование и удаление мест с проверкой версии. Регистрация создаёт обычного пользователя; после неё нужно войти.
+`web/` — исследовательская консоль к диссертации «Перевод запросов на естественном языке в геопространственные запросы в мессенджере» (Assignment 1, Advanced Frontend). Модули:
 
-Открывайте сайт именно через `localhost:8080`: этот адрес должен совпадать с `APP_ORIGIN`. Cookie и CSRF отправляются браузером автоматически, вводить токены не нужно. Геолокация запрашивается только кнопкой «Моё местоположение»; можно ввести координаты или выбрать точку на карте. Карта показывает ту же страницу результатов, что и список. Внешняя подложка OpenStreetMap требует интернет, а список и формы работают при её недоступности.
+| Модуль | Экран | Что делает |
+|---|---|---|
+| assistant | `/assistant` | чат → пространственное намерение (цель, ориентир, отношение, расстояние, количество; источник каждого слота) → уточняющий вопрос или геозапрос `GET /places` на карте |
+| experiments | `/experiments` | наборы тест-кейсов (канбан/таблица, статусы), прогон набора через интерпретатор, автоматическая оценка |
+| analytics | `/dashboard` | KPI и графики: точность по прогонам, доля уточнений, время обработки, отношения, ориентиры |
+| explore | `/explore`, `/places/:id`, `/favorites` | каталог мест Go API: фильтры, гео-радиус, избранное (оптимистично), оценки |
+| auth | `/login`, `/register`, `/profile` | сессия по cookie, профиль |
+| notifications | колокольчик, `/notifications` | уведомления от других модулей (через события) |
+| settings | `/settings` | тема, единицы, радиус и центр карты, источник данных, задержка и ошибки mock-API |
+
+Архитектура и решения: [doc/frontend/architecture.md](doc/frontend/architecture.md), ADR — [doc/frontend/adr](doc/frontend/adr). Старый интерфейс (рекомендации, админка мест) сохранён в теге `db-course-final`; API рекомендаций по-прежнему доступно.
 
 ## Рекомендации Final Project
 
-Раздел [«Для вас»](http://localhost:8080/recommendations) использует item-based collaborative filtering по текущему избранному. Модель хранится в MongoDB, проверяется при старте и каждые пять минут. Для новых пользователей есть подборка популярных мест. Администратор может посмотреть состояние и запустить пересчёт на [странице модели](http://localhost:8080/admin/recommendations).
+Сервис рекомендаций использует item-based collaborative filtering по текущему избранному. Модель хранится в MongoDB, проверяется при старте и каждые пять минут; для новых пользователей есть подборка популярных мест. Экраны «Для вас» и управления моделью были в прежнем интерфейсе (тег `db-course-final`); в консоли они не переносились.
 
 API рекомендаций: `GET /api/v1/me/recommendations`. Управление моделью: `GET /api/v1/admin/recommendations/status` и `POST /api/v1/admin/recommendations/rebuild` (admin).
 
 ## Разработка frontend
 
-Для изменения интерфейса без пересборки Docker нужен Node.js 22.21.0 (версия закреплена в `web/.node-version`). В корне проекта:
+Нужен Node.js 22.21.0 (`web/.node-version`).
+
+```powershell
+cd web
+npm ci
+npm run dev        # mock-режим: весь API отвечает MSW в браузере, бэкенд не нужен
+```
+
+Откройте `http://localhost:5173`. Демо-аккаунты: `student01@geoassist.local` / `Student-demo-2026!`, `admin@geoassist.local` / `Admin-demo-2026!` (только для локального стенда).
+
+Live-режим с настоящим Go API (каталог, сессии, избранное из MongoDB; API интерпретатора и экспериментов пока остаётся mock — это прототип метода диссертации):
 
 ```powershell
 $env:APP_ORIGIN = 'http://localhost:5173'
 docker compose up -d --force-recreate api
 cd web
-npm ci
-npm run dev
+npm run dev:live   # или переключите «Источник данных» в настройках
 ```
 
-Откройте `http://localhost:5173`. Vite проксирует `/api` в Go на 8080 и сохраняет Origin браузера. Одновременно используйте только один origin для изменяющих запросов. Для возврата к готовому сайту остановите Vite, перейдите в корень и выполните:
+Vite проксирует `/api` в Go на 8080. Production-сборка (`npm run build`) по умолчанию стартует в live-режиме; Go раздаёт `web/dist` из `/app/web`, API и сайт имеют один origin. Для возврата к готовому сайту: `$env:APP_ORIGIN = 'http://localhost:8080'; docker compose up --build -d`.
 
-```powershell
-$env:APP_ORIGIN = 'http://localhost:8080'
-docker compose up --build -d
-```
-
-В контейнере Node не запускается: он нужен только на этапе сборки. Go раздаёт готовый `web/dist` из `/app/web`; API и сайт имеют один origin.
+| Скрипт | Назначение |
+|---|---|
+| `npm run lint` | ESLint, включая архитектурные границы (eslint-plugin-boundaries) |
+| `npm run typecheck` | TypeScript strict |
+| `npm test` | Vitest: правила обновления намерения, интерпретатор, слайсы, презентеры, интеграция store + MSW |
+| `npm run test:e2e` | Playwright: вход, диалог с уточнением, прогон эксперимента |
+| `npm run build` | production-сборка в `web/dist` |
+| `npm run api:generate` | типы из `api/openapi.yaml` |
 
 ## Postman
 
@@ -151,7 +172,7 @@ npx --yes newman@6.2.1 run api/postman/GeoAssist.postman_collection.json -e api/
 
 `cmd/` — команды; `internal/identity`, `catalog`, `activity`, `recommendation` — бизнес-модули; `internal/bootstrap` — их сборка; `platform` — инфраструктура; `shared` — общие типы; `api` — OpenAPI/Postman; `deploy` — Dockerfile; `tests/integration` — проверки на MongoDB.
 
-`web/src/app` — роуты, сессия, общий интерфейс; `pages` — экраны; `modules` — identity/catalog/activity/recommendation; `shared` — API-клиент, типы из OpenAPI, формы и карта; `web/e2e` — браузерные тесты с настоящим API.
+`web/src`: `app` — composition root, store, межмодульные слушатели, роутер, оболочка; `features/*` — независимые модули (api / model / hooks / containers / components, публичный вход `index.ts` и `pages.ts`); `entities` — общие доменные модели (place, spatial-intent); `shared` — HTTP-клиент, базовый API, UI-кит, хуки, контексты; `mocks` — MSW-бэкенд и rule-based интерпретатор. Зависимости только вниз: app → features → entities → shared, проверяются линтером.
 
 В каждом бизнес-модуле разделены domain, application, adapters/http и adapters/mongo. HTTP DTO не используются как BSON-документы.
 

@@ -1,0 +1,10 @@
+flowchart LR
+  subgraph root["app/composition.ts"]
+    S["Services = CoreServices & AssistantDeps & ExperimentsDeps & SettingsDeps"]
+  end
+  S -->|"thunk.extraArgument"| T["thunks: sendMessage, runSuite"]
+  S -->|"listener extra"| LI["listeners: persistence, mock.configure"]
+  S -->|"api.extra → injectedBaseQuery"| Q["RTK Query endpoints"]
+  S -->|"ServicesContext"| R["React: useServices()"]
+  NL["NlInterpreter (интерфейс, entities/spatial-intent)"] -.реализует.- H["createHttpNlInterpreter(http)<br/>POST /nl/interpret"]
+  S --- NL

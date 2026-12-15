@@ -1,0 +1,13 @@
+flowchart TB
+  app["<b>app</b> — composition root<br/>composition.ts · store.ts (combineSlices)<br/>listeners.ts (медиатор событий) · router + AppShell"]
+  features["<b>features</b> — независимые модули<br/>assistant · experiments · analytics · explore<br/>auth · notifications · settings<br/><i>фича не импортирует фичу</i>"]
+  entities["<b>entities</b> — общие доменные модели<br/>place (placeApi, PlaceRow)<br/>spatial-intent (модель, правила, describe)"]
+  shared["<b>shared</b> — инфраструктура без домена<br/>api: HttpClient, baseApi, AppError · ui: примитивы, AsyncBoundary, MapView<br/>lib: Preferences/Viewer context · services: контракты, ServicesContext"]
+  mocks["<b>mocks</b><br/>MSW backend +<br/>rule-based интерпретатор"]
+  app -->|"index.ts / pages.ts"| features
+  features --> entities
+  entities --> shared
+  app -.-> entities
+  features -.-> shared
+  app -. "bootstrap: import('@/mocks')" .-> mocks
+  mocks --> entities

@@ -104,7 +104,7 @@ Compose предназначен для локальной разработки:
 
 Интерпретатор естественного языка подключается там же. Сейчас это rule-based прототип (`src/mocks/nl`), и метод диссертации заменит его в composition root без изменений в фичах.
 
-Архитектура и решения: [doc/frontend/architecture.md](doc/frontend/architecture.md), ADR — [doc/frontend/adr](doc/frontend/adr). Старый интерфейс (рекомендации, админка мест) сохранён в теге `db-course-final`; API рекомендаций по-прежнему доступно.
+Архитектура и решения: [doc/frontend/architecture.md](doc/frontend/architecture.md), ADR — [doc/frontend/adr](doc/frontend/adr). Профилирование и оптимизация экрана «Журнал NL-запросов» (5 000 записей): [doc/frontend/performance.md](doc/frontend/performance.md), версии «до/после» — теги `a2-baseline` и `a2-optimized`. Старый интерфейс (рекомендации, админка мест) сохранён в теге `db-course-final`; API рекомендаций по-прежнему доступно.
 
 ## Рекомендации Final Project
 

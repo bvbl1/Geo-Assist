@@ -1,0 +1,135 @@
+{
+  "label": "optimized",
+  "date": "2026-12-21T18:28:02.437Z",
+  "runs": 5,
+  "load": {
+    "domContentLoaded": 74.9,
+    "fcp": 152,
+    "lcp": 192,
+    "ready": 678.7,
+    "tbt": 141,
+    "longestTask": 161,
+    "domNodes": 631,
+    "rowsInDom": 20,
+    "commitMs": 53.9,
+    "jsBytes": 329962,
+    "jsFiles": 17,
+    "heapMb": 13.3,
+    "renders": {
+      "QueryLogPage": 3,
+      "LogStats": 1,
+      "LogToolbar": 1,
+      "LogTable": 1,
+      "LogHeader": 1,
+      "RowSlot": 20,
+      "LogRow": 20,
+      "LatencyHistogram": 1
+    }
+  },
+  "interactions": {
+    "typeSearch": {
+      "meanLatencyMs": 32.1,
+      "maxLatencyMs": 56.1,
+      "p95AllMs": 56.1,
+      "commits": 30,
+      "commitMs": 53.2,
+      "maxCommitMs": 6.4,
+      "logRowRenders": 80,
+      "renders": {
+        "QueryLogPage": 16,
+        "LogToolbar": 8,
+        "LogStats": 8,
+        "LatencyHistogram": 8,
+        "LogTable": 8,
+        "RowSlot": 160,
+        "LogRow": 80
+      }
+    },
+    "filter": {
+      "meanLatencyMs": 33.8,
+      "maxLatencyMs": 44.3,
+      "p95AllMs": 45.6,
+      "commits": 13,
+      "commitMs": 17.9,
+      "maxCommitMs": 4.5,
+      "logRowRenders": 40,
+      "renders": {
+        "QueryLogPage": 6,
+        "LogToolbar": 3,
+        "LogStats": 3,
+        "LatencyHistogram": 3,
+        "LogTable": 3,
+        "RowSlot": 60,
+        "LogRow": 40
+      }
+    },
+    "sort": {
+      "meanLatencyMs": 27.6,
+      "maxLatencyMs": 29.5,
+      "p95AllMs": 41.8,
+      "commits": 3,
+      "commitMs": 5.7,
+      "maxCommitMs": 2.4,
+      "logRowRenders": 60,
+      "renders": {
+        "QueryLogPage": 3,
+        "LogTable": 3,
+        "LogHeader": 3,
+        "RowSlot": 60,
+        "LogRow": 60
+      }
+    },
+    "selectRow": {
+      "meanLatencyMs": 36.5,
+      "maxLatencyMs": 54.5,
+      "p95AllMs": 73.8,
+      "commits": 5,
+      "commitMs": 7,
+      "maxCommitMs": 2.1,
+      "logRowRenders": 0,
+      "renders": {
+        "QueryLogPage": 4,
+        "LogTable": 4,
+        "RowSlot": 80,
+        "LogDetails": 5
+      }
+    },
+    "hover": {
+      "meanLatencyMs": 15.6,
+      "maxLatencyMs": 20.1,
+      "p95AllMs": 20.1,
+      "commits": 1,
+      "commitMs": 0.1,
+      "maxCommitMs": 0.1,
+      "logRowRenders": 0,
+      "renders": {}
+    },
+    "scroll": {
+      "meanLatencyMs": 16.7,
+      "maxLatencyMs": 16.8,
+      "p95AllMs": 16.7,
+      "commits": 43,
+      "commitMs": 62.9,
+      "maxCommitMs": 3.5,
+      "logRowRenders": 600,
+      "renders": {
+        "RowSlot": 600,
+        "LogRow": 600
+      },
+      "longFrames": 0,
+      "avgFps": 60,
+      "worstFrameMs": 16.8
+    },
+    "idle": {
+      "meanLatencyMs": 0,
+      "maxLatencyMs": 0,
+      "p95AllMs": null,
+      "commits": 5,
+      "commitMs": 0.3,
+      "maxCommitMs": 0.1,
+      "logRowRenders": 0,
+      "renders": {}
+    },
+    "heapAfterMb": 15.9
+  }
+}

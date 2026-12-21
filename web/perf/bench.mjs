@@ -43,7 +43,7 @@ for (let i = 0; ; i++) {
   } catch {
     /* not up yet */
   }
-  if (i > 100) throw new Error("preview server did not start");
+  if (i > 300) throw new Error("preview server did not start");
   await new Promise((r) => setTimeout(r, 200));
 }
 

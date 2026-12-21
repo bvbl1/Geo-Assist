@@ -11,13 +11,14 @@ import {
   MapPin,
   Menu,
   MessageSquareText,
+  ScrollText,
   Settings,
   UserRound,
   X,
 } from "lucide-react";
 import { cn } from "@/shared/lib";
 import { useServices } from "@/shared/services";
-import { Badge, Button } from "@/shared/ui";
+import { Badge, Button, PerfHud } from "@/shared/ui";
 import { useLogoutMutation, useSession } from "@/features/auth";
 import { NotificationCenter, Toaster } from "@/features/notifications";
 import { RunIndicator } from "@/features/experiments";
@@ -30,6 +31,7 @@ const NAV = [
       { to: "/dashboard", label: "Аналитика", icon: BarChart3 },
       { to: "/assistant", label: "NL-ассистент", icon: MessageSquareText },
       { to: "/experiments", label: "Эксперименты", icon: FlaskConical },
+      { to: "/query-log", label: "Журнал запросов", icon: ScrollText },
     ],
   },
   {
@@ -197,6 +199,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         ))}
       </nav>
       <Toaster />
+      <PerfHud />
     </div>
   );
 }

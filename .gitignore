@@ -19,6 +19,9 @@ Thumbs.db
 # Frontend dependencies and generated build/test output
 web/node_modules/
 web/dist/
+web/dist-*/
+web/perf/out/
+web/perf/*.log
 web/test-results/
 web/playwright-report/
 web/coverage/

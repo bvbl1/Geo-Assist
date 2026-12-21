@@ -4,14 +4,20 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
 // Data mode default: `npm run dev` → mock (no backend needed),
-// `npm run dev:live` and production build (served by Go) → live.
+// `npm run dev:live` and production build (served by Go) → live,
+// `npm run build:perf` (benchmark build, Assignment 2) → mock.
 export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss()],
   resolve: {
-    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+    alias: [
+      { find: "@", replacement: fileURLToPath(new URL("./src", import.meta.url)) },
+      // `perf` build (Assignment 2 measurements): React profiling build so that
+      // <Profiler onRender> reports commit times in an otherwise production bundle.
+      ...(mode === "perf" ? [{ find: /^react-dom\/client$/, replacement: "react-dom/profiling" }] : []),
+    ],
   },
   define: {
-    __DEFAULT_DATA_MODE__: JSON.stringify(mode === "development" ? "mock" : "live"),
+    __DEFAULT_DATA_MODE__: JSON.stringify(mode === "development" || mode === "perf" ? "mock" : "live"),
   },
   server: {
     host: "localhost",

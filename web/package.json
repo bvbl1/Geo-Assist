@@ -10,6 +10,7 @@
     "dev": "vite",
     "dev:live": "vite --mode live",
     "build": "tsc -b && vite build",
+    "build:perf": "vite build --mode perf --outDir dist-perf",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "lint": "eslint src",

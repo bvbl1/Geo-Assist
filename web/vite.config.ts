@@ -30,16 +30,11 @@ export default defineConfig(({ mode }) => ({
   },
   build: {
     chunkSizeWarningLimit: 700,
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (id.includes("node_modules/recharts") || id.includes("node_modules/d3-"))
-            return "vendor-charts";
-          if (id.includes("node_modules/leaflet") || id.includes("node_modules/react-leaflet"))
-            return "vendor-map";
-          return undefined;
-        },
-      },
-    },
+    // No manual vendor chunks. The A1 config grouped recharts and leaflet by hand, but a
+    // manual group also captures the modules its members import (@reduxjs/toolkit,
+    // react-redux, immer, React internals…), which the app shell needs at start-up — so
+    // both "vendor" chunks were pulled into the initial load (found with
+    // perf/bundle-report.mjs, Assignment 2). Rolldown's automatic splitting keeps them in
+    // lazy chunks next to the screens that import them.
   },
 }));

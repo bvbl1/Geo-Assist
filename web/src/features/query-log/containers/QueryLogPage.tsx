@@ -1,31 +1,38 @@
-import { useEffect, useState } from "react";
+import { lazy, memo, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { useDocumentTitle } from "@/shared/hooks";
 import { countRender, markOnce, PerfProfiler } from "@/shared/lib";
-import { AsyncBoundary, Button, Card, EmptyState, PageHeader } from "@/shared/ui";
+import { AsyncBoundary, Button, Card, EmptyState, PageHeader, Skeleton } from "@/shared/ui";
 import { useGetQueryLogQuery } from "../api/query-log-api";
-import { EMPTY_FILTERS, LOG_SIZE, type LogFilters, type QueryLogRecord, type SortKey, type SortState } from "../model/types";
+import { computeStats, filterRecords, indexDialogs, nextSort, prepare, sortRecords } from "../model/log-model";
+import { EMPTY_FILTERS, LOG_SIZE, type LogFilters, type SortKey, type SortState } from "../model/types";
 import { LogToolbar } from "../components/LogToolbar";
 import { LogTable } from "../components/LogTable";
 import { LogStats } from "../components/LogStats";
-import LogDetails from "../components/LogDetails";
+
+// Details panel (and, behind it, Leaflet) is fetched on the first row selection.
+const LogDetails = lazy(() => import("../components/LogDetails"));
 
 /*
- * BASELINE (unoptimized) version of the interpreter-log screen — the "before" state
- * of Assignment 2. All state lives here, every render re-filters, re-sorts,
- * re-indexes and re-aggregates the whole log (no memoization), and a 1-second "updated N s ago" clock re-renders
- * the entire screen (including all rows) every second.
+ * OPTIMIZED interpreter-log screen ("after" state of Assignment 2):
+ *  - derived data in useMemo, in stages (prepare → index → filter → sort → stats), so
+ *    each stage recomputes only when its own inputs change;
+ *  - filters go through useDeferredValue: the input stays responsive while the
+ *    5,000-row filter runs as an interruptible background render;
+ *  - stable callbacks (useCallback / state setters) keep the memoized children
+ *    (toolbar, stats, table) from re-rendering;
+ *  - the 1 s clock lives in its own tiny component (state colocation).
  */
 
-function compare(a: QueryLogRecord, b: QueryLogRecord, key: SortKey) {
-  const x = a[key];
-  const y = b[key];
-  if (x == null && y == null) return 0;
-  if (x == null) return 1;
-  if (y == null) return -1;
-  if (typeof x === "number" && typeof y === "number") return x - y;
-  return String(x).localeCompare(String(y), "ru");
-}
+/** "updated N s ago": the only part of the screen that changes every second. */
+const UpdatedAgo = memo(function UpdatedAgo({ since }: { since: number | undefined }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return <span className="text-xs text-muted">обновлено {since ? Math.max(0, Math.round((now - since) / 1000)) : 0} с назад</span>;
+});
 
 export function QueryLogPage() {
   countRender("QueryLogPage");
@@ -34,38 +41,25 @@ export function QueryLogPage() {
   const [filters, setFilters] = useState<LogFilters>(EMPTY_FILTERS);
   const [sort, setSort] = useState<SortState>({ key: "at", dir: "desc" });
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, []);
+  const deferredFilters = useDeferredValue(filters);
+  const stale = deferredFilters !== filters;
 
-  const all = log.data ?? [];
-  const q = filters.search.trim().toLowerCase();
-  const rows = all
-    .filter(
-      (r) =>
-        (filters.kind === "all" || r.kind === filters.kind) &&
-        (filters.channel === "all" || r.channel === filters.channel) &&
-        (filters.relation === "all" || r.relation === filters.relation) &&
-        (filters.category === "all" || r.category === filters.category) &&
-        (!q ||
-          r.message.toLowerCase().includes(q) ||
-          (r.anchorName ?? "").toLowerCase().includes(q) ||
-          r.dialogId.toLowerCase().includes(q)),
-    )
-    .sort((a, b) => (sort.dir === "asc" ? 1 : -1) * compare(a, b, sort.key));
-  const dialogSizes = new Map<string, number>();
-  for (const r of all) dialogSizes.set(r.dialogId, (dialogSizes.get(r.dialogId) ?? 0) + 1);
-  const selected = all.find((r) => r.id === selectedId) ?? null;
+  const prepared = useMemo(() => prepare(log.data ?? []), [log.data]);
+  const dialogs = useMemo(() => indexDialogs(prepared), [prepared]);
+  const dialogSizes = useMemo(() => new Map([...dialogs].map(([id, list]) => [id, list.length])), [dialogs]);
+  const byId = useMemo(() => new Map(prepared.map((r) => [r.id, r])), [prepared]);
+  const filtered = useMemo(() => filterRecords(prepared, deferredFilters), [prepared, deferredFilters]);
+  const rows = useMemo(() => sortRecords(filtered, sort), [filtered, sort]);
+  const stats = useMemo(() => computeStats(filtered), [filtered]);
+  const selected = selectedId ? byId.get(selectedId) ?? null : null;
 
   useEffect(() => {
     if (log.data) markOnce("querylog:ready");
   }, [log.data]);
 
-  const onSort = (key: SortKey) =>
-    setSort((s) => (s.key === key ? { key, dir: s.dir === "asc" ? "desc" : "asc" } : { key, dir: key === "at" || key === "processingMs" ? "desc" : "asc" }));
+  const onFilterChange = useCallback((patch: Partial<LogFilters>) => setFilters((f) => ({ ...f, ...patch })), []);
+  const onSort = useCallback((key: SortKey) => setSort((s) => nextSort(s, key)), []);
+  const onClose = useCallback(() => setSelectedId(null), []);
 
   return (
     <PerfProfiler id="QueryLogPage">
@@ -75,7 +69,7 @@ export function QueryLogPage() {
         description={`Сообщения из мессенджера и результат их интерпретации в пространственные запросы (${LOG_SIZE.toLocaleString("ru-RU")} записей).`}
         actions={
           <>
-            <span className="text-xs text-muted">обновлено {Math.round((now - log.fulfilledTimeStamp!) / 1000) || 0} с назад</span>
+            <UpdatedAgo since={log.fulfilledTimeStamp} />
             <Button variant="secondary" size="sm" onClick={() => log.refetch()} loading={log.isFetching}>
               <RefreshCw className="size-4" /> Обновить
             </Button>
@@ -85,36 +79,26 @@ export function QueryLogPage() {
       <AsyncBoundary loading={log.isLoading} error={log.error} onRetry={log.refetch}>
         {() => (
           <>
-            <LogStats rows={rows} />
+            <LogStats stats={stats} />
             <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
               <Card className="overflow-hidden">
-                <LogToolbar filters={filters} onChange={(patch) => setFilters({ ...filters, ...patch })} />
-                {rows.length === 0 ? (
-                  <EmptyState title="Ничего не найдено" description="Измените фильтры или строку поиска." />
-                ) : (
-                  <LogTable
-                    rows={rows}
-                    dialogSizes={dialogSizes}
-                    sort={sort}
-                    onSort={onSort}
-                    selectedId={selectedId}
-                    hoveredId={hoveredId}
-                    onSelect={setSelectedId}
-                    onHover={setHoveredId}
-                  />
-                )}
+                <LogToolbar filters={filters} onChange={onFilterChange} />
+                <div className={stale ? "opacity-70 transition-opacity" : "transition-opacity"} aria-busy={stale}>
+                  {rows.length === 0 ? (
+                    <EmptyState title="Ничего не найдено" description="Измените фильтры или строку поиска." />
+                  ) : (
+                    <LogTable rows={rows} dialogSizes={dialogSizes} sort={sort} onSort={onSort} selectedId={selectedId} onSelect={setSelectedId} />
+                  )}
+                </div>
                 <p className="border-t border-border px-4 py-2 text-xs text-muted" aria-live="polite">
-                  Показано {rows.length.toLocaleString("ru-RU")} из {all.length.toLocaleString("ru-RU")}
+                  Показано {rows.length.toLocaleString("ru-RU")} из {prepared.length.toLocaleString("ru-RU")}
                 </p>
               </Card>
               <div>
                 {selected ? (
-                  <LogDetails
-                    record={selected}
-                    dialog={all.filter((r) => r.dialogId === selected.dialogId).sort((a, b) => a.turn - b.turn)}
-                    onClose={() => setSelectedId(null)}
-                    onSelect={setSelectedId}
-                  />
+                  <Suspense fallback={<Skeleton className="h-96" />}>
+                    <LogDetails record={selected} dialog={dialogs.get(selected.dialogId) ?? [selected]} onClose={onClose} onSelect={setSelectedId} />
+                  </Suspense>
                 ) : (
                   <Card className="p-4 text-sm text-muted">Выберите строку, чтобы увидеть разбор намерения, весь диалог и ориентир на карте.</Card>
                 )}

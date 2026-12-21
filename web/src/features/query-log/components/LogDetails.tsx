@@ -2,11 +2,14 @@ import { X } from "lucide-react";
 import { RELATION_LABELS, SLOT_LABELS } from "@/entities/spatial-intent";
 import { ASTANA_CENTER } from "@/shared/config/env";
 import { CATEGORY_LABELS, countRender, formatDateTime } from "@/shared/lib";
-import { Badge, Button, Card } from "@/shared/ui";
-import MapView from "@/shared/ui/map/MapView";
+import { Badge, Button, Card, MapView } from "@/shared/ui";
 import { CHANNEL_LABELS, KIND_LABELS, KIND_TONES, type QueryLogRecord } from "../model/types";
 
-/** Selected record: parsed intent, the whole dialog and the anchor on a map. */
+/**
+ * Selected record: parsed intent, the whole dialog and the anchor on a map.
+ * Loaded lazily (first row selection); Leaflet is a second lazy chunk behind the
+ * shared `MapView` wrapper.
+ */
 export default function LogDetails({
   record: r,
   dialog,

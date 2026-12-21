@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Search } from "lucide-react";
 import { RELATION_LABELS } from "@/entities/spatial-intent";
 import { CATEGORY_LABELS, countRender } from "@/shared/lib";
@@ -6,7 +7,8 @@ import { CHANNEL_LABELS, KIND_LABELS, type LogFilters } from "../model/types";
 
 const opts = (labels: Record<string, string>) => Object.entries(labels).map(([value, label]) => ({ value, label }));
 
-export function LogToolbar({
+/** Memoized: re-renders only when filters change (onChange is a stable useCallback). */
+export const LogToolbar = memo(function LogToolbar({
   filters,
   onChange,
 }: {
@@ -53,4 +55,4 @@ export function LogToolbar({
       {select("category", "Категория", CATEGORY_LABELS)}
     </div>
   );
-}
+});

@@ -23,6 +23,7 @@ const RegisterPage = page(() => import("@/features/auth/pages"), (m) => m.Regist
 const ProfilePage = page(() => import("@/features/auth/pages"), (m) => m.ProfilePage);
 const SettingsPage = page(() => import("@/features/settings/pages"), (m) => m.SettingsPage);
 const NotificationsPage = page(() => import("@/features/notifications/pages"), (m) => m.NotificationsPage);
+const QueryLogPage = page(() => import("@/features/query-log/pages"), (m) => m.QueryLogPage);
 
 const auth = (el: ReactNode) => <RequireAuth>{el}</RequireAuth>;
 
@@ -45,6 +46,7 @@ export function AppRoutes() {
             <Route path="/experiments" element={auth(<ExperimentsPage />)} />
             <Route path="/experiments/:suiteId" element={auth(<SuitePage />)} />
             <Route path="/experiments/:suiteId/runs/:runId" element={auth(<RunPage />)} />
+            <Route path="/query-log" element={<QueryLogPage />} />
             <Route path="/explore" element={<ExplorePage />} />
             <Route path="/places/:id" element={<PlacePage />} />
             <Route path="/favorites" element={auth(<FavoritesPage />)} />

@@ -1,0 +1,26 @@
+{
+  "runtimeError": null,
+  "warnings": [
+    "The page loaded too slowly to finish within the time limit. Results may be incomplete."
+  ],
+  "score": 60,
+  "fcp": 259.0674,
+  "lcp": 259.0674,
+  "tbt": 37637,
+  "si": 10131.956151569546,
+  "cls": 0.004967018649855529,
+  "dom": 60360,
+  "mainThread": 45447.06300000024,
+  "bootup": 30438.345000000252,
+  "unusedJsKb": 247.728515625,
+  "allScores": [
+    0,
+    60,
+    60,
+    60,
+    60
+  ],
+  "failedRuns": [
+    "PAGE_HUNG"
+  ]
+}

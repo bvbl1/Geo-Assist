@@ -1,0 +1,78 @@
+{
+  "label": "baseline",
+  "entry": "index-7aptLh4X.js",
+  "totals": {
+    "jsChunks": 7,
+    "jsRawKb": 1654.6796875,
+    "initialJsChunks": 5,
+    "initialJsRawKb": 1219.78515625,
+    "initialJsGzipKb": 361.6298828125,
+    "initialJsBrotliKb": 305.3798828125,
+    "lazyJsGzipKb": 165.5234375
+  },
+  "chunks": [
+    {
+      "file": "index-7aptLh4X.js",
+      "initial": true,
+      "raw": 622452,
+      "gzip": 192248,
+      "brotli": 163213
+    },
+    {
+      "file": "vendor-charts-Dm9Xj2iJ.js",
+      "initial": true,
+      "raw": 471455,
+      "gzip": 132653,
+      "brotli": 109907
+    },
+    {
+      "file": "mocks-DydCtRV4.js",
+      "initial": false,
+      "raw": 387626,
+      "gzip": 152455,
+      "brotli": 74674
+    },
+    {
+      "file": "vendor-map-Cv967tK9.js",
+      "initial": true,
+      "raw": 153731,
+      "gzip": 44508,
+      "brotli": 38801
+    },
+    {
+      "file": "browser-yCLs6izm.js",
+      "initial": false,
+      "raw": 57706,
+      "gzip": 17041,
+      "brotli": 15210
+    },
+    {
+      "file": "index-B80jKBJP.css",
+      "initial": true,
+      "raw": 38421,
+      "gzip": 7821,
+      "brotli": 6828
+    },
+    {
+      "file": "vendor-map-vh-t_kPv.css",
+      "initial": true,
+      "raw": 15095,
+      "gzip": 6363,
+      "brotli": 5667
+    },
+    {
+      "file": "rolldown-runtime-XKyaHtl9.js",
+      "initial": true,
+      "raw": 726,
+      "gzip": 429,
+      "brotli": 382
+    },
+    {
+      "file": "env-Ds8oLia6.js",
+      "initial": true,
+      "raw": 696,
+      "gzip": 471,
+      "brotli": 406
+    }
+  ]
+}

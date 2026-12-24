@@ -2,7 +2,8 @@ import { http } from "msw";
 import type { InterpretInput } from "@/entities/spatial-intent";
 import { interpret } from "../nl/interpreter";
 import { analyticsSummary, researchDb, type CaseDto, type CaseResultDto, type RunDto } from "../db/research";
-import { API, fail, noContent, ok, simulated } from "./utils";
+import { queryLog } from "../db/query-log";
+import { API, fail, intParam, noContent, ok, simulated } from "./utils";
 
 const now = () => new Date().toISOString();
 const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -34,6 +35,7 @@ function suiteView(suiteId: string) {
  *  - POST /nl/interpret                       NL message → spatial intent / clarification
  *  - /research/suites, /cases, /runs          experiment management
  *  - GET /research/analytics/summary          dashboard aggregates
+ *  - GET /research/query-log?size=N           interpreter log (data grid, Assignment 2)
  */
 export const researchHandlers = [
   http.post(
@@ -199,6 +201,13 @@ export const researchHandlers = [
       const url = new URL(request.url);
       const period = (url.searchParams.get("period") ?? "30d") as "7d" | "30d" | "all";
       return ok(analyticsSummary(period, url.searchParams.get("suiteId") ?? undefined));
+    }),
+  ),
+  http.get(
+    `${API}/research/query-log`,
+    simulated(({ request }) => {
+      const size = intParam(new URL(request.url), "size", 5000, 1, 50_000);
+      return ok(queryLog(size));
     }),
   ),
 ];
